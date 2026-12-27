@@ -1,0 +1,104 @@
+name: Release
+
+# Actions 탭에서 직접 실행할 때만 동작한다. 절차는 CONTRIBUTING.md에 있다.
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 릴리스 게시 (끄면 빌드와 검증만 실행)
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check version
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(sed -n 's/^version=//p' gradle.properties)"
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$version" --silent 2>/dev/null; then
+            echo "::error::v$version 태그가 이미 있습니다. gradle.properties의 버전을 올리세요."
+            exit 1
+          fi
+          mkdir dist
+          scripts/release-notes.sh "$version" > dist/notes.md
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          # 배포 파일은 이전 실행의 캐시 없이 처음부터 만든다.
+          cache-disabled: true
+
+      - name: Test, build and verify
+        run: scripts/check.sh
+
+      - name: Collect release files
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          cp "build/libs/Lifesteal-$VERSION.jar" dist/
+          cd dist
+          sha256sum "Lifesteal-$VERSION.jar" | tee "Lifesteal-$VERSION.jar.sha256"
+
+      - name: Upload release files
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - name: Download release files
+        run: |
+          gh run download "$GITHUB_RUN_ID" --name release --dir dist
+          cd dist
+          sha256sum --check "Lifesteal-$VERSION.jar.sha256"
+          cat notes.md
+
+      - name: Publish release
+        if: inputs.publish
+        run: |
+          gh release create "v$VERSION" \
+            "dist/Lifesteal-$VERSION.jar" \
+            "dist/Lifesteal-$VERSION.jar.sha256" \
+            --target "$GITHUB_SHA" \
+            --title "Lifesteal $VERSION" \
+            --notes-file dist/notes.md

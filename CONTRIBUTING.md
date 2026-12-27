@@ -33,6 +33,14 @@ Dependabot은 의존성 갱신을 제안할 때 스스로 브랜치와 풀 리�
 - 스키마는 새 마이그레이션 파일로만 바꾼다. 이미 배포한 파일은 수정하지 않는다.
 - 문서와 플레이어 메시지는 한국어, 코드 식별자는 영어로 쓴다.
 
+## 릴리스
+
+1. `gradle.properties`의 `version`을 정하고 `CHANGELOG.md`에 `## [<버전>] - <날짜>` 항목을 쓴다. 이 내용이 릴리스 설명이 된다.
+2. `/release-check`와 실제 서버 검증을 마치고 `main`에 푸시한다.
+3. GitHub의 Actions 탭에서 [Release](https://github.com/neramc/lifesteal/actions/workflows/release.yml) 워크플로를 `main`에서 실행한다.
+
+워크플로는 캐시 없이 전체 검증을 다시 실행하고, 통과하면 `v<버전>` 태그와 릴리스를 만들어 JAR과 SHA-256 체크섬을 올린다. 태그가 이미 있거나 변경 기록이 없으면 멈춘다. `릴리스 게시`를 끄면 게시하지 않고 빌드와 검증만 한다. 푸시만으로는 릴리스가 게시되지 않는다.
+
 ## Claude Code
 
 저장소에 Claude Code 설정이 포함되어 있다. `CLAUDE.md`가 시작점이고, 세부 규칙은 `.claude/rules/`에서 작업하는 파일에 맞춰 로드된다.

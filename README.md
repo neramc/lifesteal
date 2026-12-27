@@ -27,14 +27,7 @@
 
 ## 설치
 
-1. [CI 실행 결과](https://github.com/neramc/lifesteal/actions/workflows/ci.yml)의 `Lifesteal` 아티팩트를 받거나 직접 빌드한다.
-
-   ```bash
-   ./gradlew shadowJar
-   ```
-
-   결과는 `build/libs/Lifesteal-0.1.0.jar`에 생긴다.
-
+1. [릴리스](https://github.com/neramc/lifesteal/releases)에서 `Lifesteal-<버전>.jar`을 받는다.
 2. JAR을 서버의 `plugins` 폴더에 넣고 서버를 시작한다.
 3. `plugins/Lifesteal/config.yml`을 고친 뒤 `/lifesteal reload`를 실행한다. ([설정](docs/CONFIGURATION.md))
 
@@ -52,6 +45,16 @@
 | `/lifesteal help` | 전체 명령어 |
 
 관리자 명령어와 권한은 [명령어 표](docs/GAMEPLAY.md#명령어)에 있다.
+
+## 직접 빌드
+
+JDK 25가 필요하다.
+
+```bash
+./gradlew shadowJar
+```
+
+결과는 `build/libs/Lifesteal-<버전>.jar`에 생긴다. `main`의 최신 빌드는 [CI 실행 결과](https://github.com/neramc/lifesteal/actions/workflows/ci.yml)의 `Lifesteal` 아티팩트로도 받을 수 있다.
 
 ## 백업
 
