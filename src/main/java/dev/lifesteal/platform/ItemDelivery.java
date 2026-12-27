@@ -14,6 +14,7 @@ import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.PlayerInventory;
+import org.bukkit.util.Vector;
 
 /**
  * 발급된 토큰을 물리 아이템으로 만든다.
@@ -82,16 +83,28 @@ public final class ItemDelivery {
                 return;
             }
             PlayerSession recipient = sessions.find(recipientId).orElse(null);
+            Location dropLocation = dropLocation(location);
             for (ItemToken token : tokens) {
                 if (recipient == null || recipient.beginDelivery(token.id())) {
-                    // 용암이나 폭발로 죽었을 때 하트가 바로 타 버리지 않게 한다.
-                    location.getWorld()
-                            .dropItemNaturally(location, factory.create(token), item -> item.setInvulnerable(true));
+                    location.getWorld().dropItem(dropLocation, factory.create(token), item -> {
+                        // 용암이나 폭발로 죽었을 때 하트가 바로 타 버리지 않게 한다.
+                        item.setInvulnerable(true);
+                        // 절벽이나 용암 옆에서 튀어 나가지 않게 한다.
+                        item.setVelocity(new Vector());
+                    });
                 }
             }
             confirm(tokens.stream().map(ItemToken::id).toList());
             finished.accept(true);
         });
+    }
+
+    /**
+     * 플레이어의 발 위치에서 아이템을 떨어뜨릴 위치를 구한다. {@code dropItemNaturally}는 높이를 무작위로 낮춰 아이템을 바닥 블록 속에
+     * 만들고, 그러면 서버가 아이템을 몇 블록 옆으로 밀어낸다.
+     */
+    static Location dropLocation(Location feet) {
+        return feet.clone().add(0, 0.3, 0);
     }
 
     private static boolean canHoldItems(Location location) {
