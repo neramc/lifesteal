@@ -1,0 +1,22 @@
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+    ignore:
+      # 서버가 포함하는 버전과 맞춰야 하므로 자동으로 올리지 않는다. (docs/DATABASE.md)
+      - dependency-name: "org.xerial:sqlite-jdbc"
+      # 대상 서버 버전과 함께 수동으로 올린다. (docs/COMPATIBILITY.md)
+      - dependency-name: "dev.folia:folia-api"
+    groups:
+      build-and-test:
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]

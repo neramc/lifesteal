@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "EnterWorktree",
+      "Bash(git worktree add *)",
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Bash(git reset --hard *)",
+      "Bash(git clean -f *)",
+      "Bash(gh pr create *)",
+      "Bash(gh release create *)",
+      "mcp__github__create_branch",
+      "mcp__github__create_pull_request",
+      "mcp__github__merge_pull_request"
+    ],
+    "ask": [
+      "Bash(git commit *)",
+      "Bash(git push *)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": ["${CLAUDE_PROJECT_DIR}/scripts/claude/git_guard.py"],
+            "timeout": 15,
+            "statusMessage": "Git 정책 확인 중"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash",
+            "args": ["${CLAUDE_PROJECT_DIR}/scripts/claude/check-diff.sh"],
+            "timeout": 15,
+            "statusMessage": "공백과 충돌 표식 확인 중"
+          }
+        ]
+      }
+    ]
+  }
+}

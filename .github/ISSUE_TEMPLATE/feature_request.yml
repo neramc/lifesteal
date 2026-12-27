@@ -1,0 +1,21 @@
+name: 기능 제안
+description: 새 기능이나 규칙 변경을 제안합니다.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 해결하려는 문제
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 제안하는 동작
+    validations:
+      required: true
+  - type: textarea
+    id: hearts
+    attributes:
+      label: 하트 총량에 미치는 영향
+      description: 하트가 새로 생기거나 사라지는 경우가 있다면 적어 주세요.

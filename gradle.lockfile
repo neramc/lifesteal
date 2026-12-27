@@ -1,0 +1,7 @@
+# This is a Gradle generated file for dependency locking.
+# Manual edits can break the build and are not advised.
+# This file is expected to be part of source control.
+# To regenerate this file, run: ./gradlew :dependencies --write-locks
+org.slf4j:slf4j-api:2.0.20=compileClasspath
+org.xerial:sqlite-jdbc:3.49.1.0=compileClasspath
+empty=annotationProcessor

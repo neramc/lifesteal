@@ -1,0 +1,43 @@
+name: 버그 신고
+description: 플러그인이 예상과 다르게 동작할 때 작성합니다.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        하트 복제처럼 악용할 수 있는 문제는 공개 이슈 대신 `SECURITY.md`의 방법으로 알려 주세요.
+        로그를 붙여 넣기 전에 IP 주소와 토큰 등 민감한 정보를 지워 주세요.
+  - type: input
+    id: plugin-version
+    attributes:
+      label: Lifesteal 버전
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: server-version
+    attributes:
+      label: 서버 버전
+      description: 서버에서 `/version`을 실행한 결과 전체를 적어 주세요.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 재현 방법
+      placeholder: |
+        1. A가 B를 공격한다.
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 예상한 동작과 실제 동작
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: 관련 로그
+      render: text
