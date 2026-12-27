@@ -1,0 +1,41 @@
+name: Lifesteal
+version: '${version}'
+main: dev.lifesteal.LifestealPlugin
+api-version: '26.3'
+folia-supported: true
+description: 소규모 Folia 서버를 위한 라이프스틸 플러그인
+author: neramc
+website: https://github.com/neramc/lifesteal
+
+permissions:
+  lifesteal.use:
+    description: 일반 플레이어 명령어 사용
+    default: true
+  lifesteal.admin:
+    description: 모든 관리자 명령어 사용
+    default: op
+    children:
+      lifesteal.admin.set: true
+      lifesteal.admin.give: true
+      lifesteal.admin.take: true
+      lifesteal.admin.revive: true
+      lifesteal.admin.giveitem: true
+      lifesteal.admin.reload: true
+  lifesteal.admin.set:
+    description: 플레이어의 하트를 지정한 값으로 설정
+    default: op
+  lifesteal.admin.give:
+    description: 플레이어에게 하트 지급
+    default: op
+  lifesteal.admin.take:
+    description: 플레이어의 하트 회수
+    default: op
+  lifesteal.admin.revive:
+    description: 신호기 없이 플레이어 부활
+    default: op
+  lifesteal.admin.giveitem:
+    description: 하트 또는 부활 신호기 아이템 지급
+    default: op
+  lifesteal.admin.reload:
+    description: 설정과 메시지 다시 불러오기
+    default: op

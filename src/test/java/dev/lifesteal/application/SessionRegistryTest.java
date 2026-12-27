@@ -58,4 +58,22 @@ class SessionRegistryTest {
         session.endUse(token);
         assertTrue(session.beginUse(token));
     }
+
+    @Test
+    void itemOfATokenIsCreatedOncePerSession() {
+        PlayerSession session = sessions.open(alex);
+        UUID token = UUID.randomUUID();
+        assertTrue(session.beginDelivery(token));
+        assertFalse(session.beginDelivery(token));
+        assertTrue(session.beginDelivery(UUID.randomUUID()));
+    }
+
+    @Test
+    void revivalIsAppliedOnceUntilItIsConfirmed() {
+        PlayerSession session = sessions.open(alex);
+        assertTrue(session.beginRevival());
+        assertFalse(session.beginRevival());
+        session.endRevival();
+        assertTrue(session.beginRevival());
+    }
 }

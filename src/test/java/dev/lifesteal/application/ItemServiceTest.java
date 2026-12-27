@@ -11,6 +11,7 @@ import dev.lifesteal.domain.TokenType;
 import dev.lifesteal.support.TestGame;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -53,7 +54,8 @@ class ItemServiceTest {
     void interruptedDeliveryIsRecoveredAfterRestart() {
         List<ItemToken> tokens = withdraw(3);
         game.restart();
-        assertEquals(List.copyOf(tokens).size(), deliveries().size());
+        assertEquals(Set.copyOf(tokens), Set.copyOf(deliveries()));
+        assertEquals(3, deliveries().size());
         assertEquals(10, game.totalHearts());
     }
 

@@ -51,6 +51,14 @@ class ArchitectureTest {
     }
 
     @Test
+    void supportingServerLayersDoNotDependOnIntegration() throws IOException {
+        for (String layer : List.of("config", "messaging", "item")) {
+            assertEquals(List.of(), violations(layer, "import dev\\.lifesteal\\.(platform|bootstrap)"));
+        }
+        assertEquals(List.of(), violations("platform", "import dev\\.lifesteal\\.bootstrap"));
+    }
+
+    @Test
     void unsafeServerApisAreNotUsed() throws IOException {
         assertEquals(
                 List.of(),

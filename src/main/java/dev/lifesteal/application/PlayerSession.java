@@ -17,7 +17,9 @@ public final class PlayerSession {
     private final PlayerIdentity player;
     private final AtomicReference<PlayerState> state = new AtomicReference<>();
     private final AtomicBoolean deathHandled = new AtomicBoolean();
+    private final AtomicBoolean revivalStarted = new AtomicBoolean();
     private final Set<UUID> tokensInUse = ConcurrentHashMap.newKeySet();
+    private final Set<UUID> tokensDelivered = ConcurrentHashMap.newKeySet();
     final AtomicReference<Hit> received = new AtomicReference<>();
     final AtomicReference<Hit> dealt = new AtomicReference<>();
 
@@ -56,5 +58,23 @@ public final class PlayerSession {
 
     public void endUse(UUID tokenId) {
         tokensInUse.remove(tokenId);
+    }
+
+    /**
+     * 토큰의 물리 아이템을 만들 권리를 얻는다. 이 접속에서 이미 만들었다면 {@code false}다. 배송 완료가 커밋되기 전에 다시
+     * 수령해도 같은 토큰의 아이템이 두 개 생기지 않게 한다.
+     */
+    public boolean beginDelivery(UUID tokenId) {
+        return tokensDelivered.add(tokenId);
+    }
+
+    /** 커밋을 기다리는 동안 부활을 두 번 적용하지 않게 한다. */
+    public boolean beginRevival() {
+        return revivalStarted.compareAndSet(false, true);
+    }
+
+    /** 부활 적용이 커밋되면 호출한다. 다시 탈락하고 부활할 수 있다. */
+    public void endRevival() {
+        revivalStarted.set(false);
     }
 }

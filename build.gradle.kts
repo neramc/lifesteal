@@ -15,15 +15,15 @@ dependencyLocking {
 }
 
 dependencies {
-    // slf4j는 서버가 제공하므로 JAR에 넣지 않는다.
-    compileOnly(libs.slf4j.api)
+    // 서버가 제공하는 API이므로 JAR에 넣지 않는다. slf4j와 Adventure도 여기에 포함된다.
+    compileOnly(libs.folia.api)
     implementation(libs.sqlite.jdbc) {
         exclude(group = "org.slf4j")
     }
 
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.junit.jupiter)
-    testImplementation(libs.slf4j.api)
+    testImplementation(libs.folia.api)
     testRuntimeOnly(libs.junit.platform.launcher)
     testRuntimeOnly(libs.slf4j.simple)
 }
@@ -83,7 +83,6 @@ tasks.shadowJar {
     archiveBaseName = "Lifesteal"
     archiveClassifier = ""
     // minimize()와 relocate()는 사용하지 않는다. sqlite-jdbc의 JNI 심볼과 네이티브 리소스가 깨진다.
-    mergeServiceFiles()
     exclude("META-INF/maven/**", "META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA")
     from("LICENSE") { into("META-INF") }
 }

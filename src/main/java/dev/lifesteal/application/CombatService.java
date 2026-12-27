@@ -3,6 +3,7 @@ package dev.lifesteal.application;
 import dev.lifesteal.domain.CombatRules;
 import java.time.Duration;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 
@@ -49,6 +50,16 @@ public final class CombatService {
     /** 접속 종료를 처치로 처리해야 하면 상대를 반환한다. */
     public Optional<PlayerIdentity> logoutOpponent(PlayerSession session) {
         return rules.get().logoutPenalty() ? opponent(session) : Optional.empty();
+    }
+
+    /** 상대가 죽어 전투가 끝났다. 다른 플레이어와의 전투 기록은 남긴다. */
+    public void release(PlayerSession session, PlayerIdentity defeated) {
+        forget(session.received, defeated);
+        forget(session.dealt, defeated);
+    }
+
+    private static void forget(AtomicReference<PlayerSession.Hit> record, PlayerIdentity opponent) {
+        record.updateAndGet(hit -> hit != null && hit.opponent().equals(opponent) ? null : hit);
     }
 
     public void clear(PlayerSession session) {

@@ -98,4 +98,16 @@ class CombatServiceTest {
         assertEquals(Optional.empty(), combat.logoutOpponent(alex));
         assertEquals(Optional.empty(), combat.killCredit(alex));
     }
+
+    @Test
+    void winnerIsReleasedOnlyFromTheDefeatedOpponent() {
+        combat.recordHit(alex, steve);
+        combat.release(steve, alex.player());
+        assertEquals(Optional.empty(), combat.logoutOpponent(steve));
+
+        combat.recordHit(alex, steve);
+        combat.recordHit(steve, sunny);
+        combat.release(steve, alex.player());
+        assertEquals(Optional.of(sunny.player()), combat.logoutOpponent(steve));
+    }
 }
